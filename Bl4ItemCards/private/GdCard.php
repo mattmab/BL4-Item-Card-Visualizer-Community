@@ -80,7 +80,19 @@ final class GdCard extends GdSurface {
  ];
  private function skillBadge(string $file,string $key,float $x,float $y,int $side=78):int{
   $tree=self::TREE_COLORS[strtolower(explode(',',$key)[0])]??null;
-  // DLC artwork includes the frame. Its authored hue takes precedence.
+  // Loveless exports are glyphs. Tree membership wins even when the
+  // filename names a different color. Keep pre-framed DLC art unchanged.
+  if(str_starts_with($file,'corpo_hacker_icons/passives/')&&str_starts_with(strtolower($key),'progress_corpohacker_')&&$tree){
+   [$back,$ink]=match($tree){
+    'red'=>[0xaa3927,0xdb834e],
+    'blue'=>[0x2e6ea4,0x3cafae],
+    'green'=>[0x2e765f,0x7dcd75]
+   };
+   if($this->sprite(self::ART.'item_card_passive_icon_container.png',$x,$y,$side,$side,true,$back)){
+    $this->sprite($file,$x+$side*.15,$y+$side*.15,$side*.70,$side*.70,true,$ink);
+    return $ink;
+   }
+  }
   $raw=str_starts_with($file,'_shared/assets/ico_ui_art_passives/');
   if(!$raw&&preg_match('/_(green|blue|red)_/',$file,$match))$tree=$match[1];
   [$fg,$edge,$top,$bottom]=match($tree){

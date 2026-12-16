@@ -11,8 +11,26 @@ function indexSkillPresentation(root) {
         .flatMap(record => record.entries || []).flatMap(entry => Object.values(entry)).filter(Boolean);
     });
   }
-  const tooltips = new Map(rows('uitooltipdata').filter(row => row.uitooltipdata && row.header)
-    .map(row => [row.uitooltipdata.toLowerCase(), row]));
+  const tooltips = new Map(), unique = new Map();
+  for (const row of rows('uitooltipdata')) {
+    if (!row.uitooltipdata) continue;
+    const key = row.uitooltipdata.toLowerCase();
+    if (row.header) tooltips.set(key, row);
+    unique.set(key, unique.has(key) ? null : row);
+  }
+  // Only fill an omitted body through two explicit, unambiguous skill
+  // parents. An authored blank or a conflicting layer must stay untouched.
+  const parent = row => unique.get(row.parent?.match(/^uitooltipdata'([^']+)'$/i)?.[1].toLowerCase());
+  const skillType = row => row?.type === '/Script/OakGame.OakUISkillTooltipDataDef' ||
+    row?.type === "Asset'/Script/OakGame.OakUISkillTooltipDataDef'";
+  function body(row, node) {
+    if (Object.hasOwn(row, 'body') || !node.icon || Object.hasOwn(row, 'type') ||
+        unique.get(row.uitooltipdata.toLowerCase()) !== row) return row.body;
+    const middle = parent(row);
+    if (!skillType(middle) || Object.hasOwn(middle, 'body')) return;
+    const base = parent(middle);
+    if (skillType(base) && typeof base.body === 'string' && base.body.trim()) return base.body;
+  }
   const text = value => value?.match(/^[^,]+,\s*[\da-f]{32},\s*([\s\S]*)$/i)?.[1] ?? value ?? null;
   const result = new Map();
   const empty = new Map();
@@ -29,7 +47,7 @@ function indexSkillPresentation(root) {
         const tooltip = ref && tooltips.get(ref.toLowerCase());
         if (!node.name || !tooltip) continue;
         result.set(`${graph},${node.name}`.toLowerCase(), {
-          name: text(tooltip.header), description: text(tooltip.body), icon: node.icon ?? null, tooltip: ref,
+          name: text(tooltip.header), description: text(body(tooltip, node)), icon: node.icon ?? null, tooltip: ref,
         });
       }
     }

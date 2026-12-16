@@ -206,6 +206,7 @@
     "Bl4ItemCards/private/Naming.php",
     "Bl4ItemCards/private/PartInspector.php",
     "Bl4ItemCards/private/PassiveIcons.php",
+    "Bl4ItemCards/private/PositionPreview.php",
     "Bl4ItemCards/private/Presentation.php",
     "Bl4ItemCards/private/Preview.php",
     "Bl4ItemCards/private/PrimaryDamage.php",

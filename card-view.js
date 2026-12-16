@@ -792,6 +792,20 @@
     return {...card,fields:card.fields.map(project),cardFields:card.cardFields?.map(project),effects,hiddenEffects:[]};
   }
 
+  // Mirror GdCard::TREE_COLORS for the twelve Loveless graphs. The glyph
+  // filename can name a different color from the skill's tree.
+  const lovelessTints = {
+    assimilation: [[170,57,39], [219,131,78]],
+    hackandslash: [[46,110,164], [60,175,174]],
+    virology: [[46,118,95], [125,205,117]],
+  };
+  function lovelessTree(skill) {
+    if (!skill.icon?.startsWith('corpo_hacker_icons/passives/')) return;
+    const graph = skill.passiveKey?.split(',')[0].toLowerCase();
+    const match = graph?.match(/^progress_corpohacker_(?:trunk_(assimilation|hackandslash|virology)|branch_(assimilation|hackandslash|virology)_0[123])$/);
+    return match && (match[1] || match[2]);
+  }
+
   async function draw(target, card, {scale = 1, presentation = 'extended', watermark = 'mattmab'} = {}) {
     const native = presentation === 'native';
     if(native) card=nativeView(card);
@@ -867,9 +881,10 @@
     const rem = canvas.width / 54.6;
     const tileSize = Math.round(5 * rem), iconSize = Math.round(4 * rem);
     const tileGap = Math.round(rem), tileEdge = 1.6 * rem;
+    const badge = card.effects.some(lovelessTree) && art + 'item_card_passive_icon_container.png';
     const files = [art + 'item_card_background.png', art + 'item_card_header_FUI.png',
       art + 'item_card_primary_stat_background.png', art + 'item_card_dps_backing.png',
-      tileArt, art + 'hash_lines_pattern_white.png',
+      tileArt, art + 'hash_lines_pattern_white.png', badge,
       logo, mark, pips, pearlHeader, classIcon, classBadge, separator, gradientArt, ...banners.flatMap(banner => [banner.backing, banner.icon]),
       card.firmware?.icon, card.firmware && firmwareStripe, ...allEffects.map(effect => effect.icon),
       ...new Set(allEffects.flatMap(effect => [...effect.richText.matchAll(/\[([a-z_0-9]+)\]/gi)]
@@ -1247,7 +1262,17 @@
       ctx.fillStyle = skill.icon.includes('_green_') ? '#87d879' :
         skill.icon.includes('_blue_') ? '#43c3c8' : '#e8edf1';
       const left = x + (w - 4 - 86 - ctx.measureText(skill.rank).width) / 2;
-      if(skill.icon) image(skill.icon, left, top + 8, 78, 78);
+      const tree = lovelessTree(skill);
+      if (tree && assets.get(badge)) {
+        const [back, ink] = lovelessTints[tree];
+        const frame = badge + ':' + tree;
+        const glyph = skill.icon + ':' + tree;
+        if (!assets.has(frame)) multiplyTint(badge, back, frame);
+        if (!assets.has(glyph)) multiplyTint(skill.icon, ink, glyph);
+        image(frame, left, top + 8, 78, 78);
+        image(glyph, left + 78 * .15, top + 8 + 78 * .15, 78 * .70, 78 * .70);
+        ctx.fillStyle = 'rgb(' + ink.join(',') + ')';
+      } else if(skill.icon) image(skill.icon, left, top + 8, 78, 78);
       else drawLabel('?',left+32,top+31);
       drawLabel(skill.rank, left + 86, top + 31);
     });
