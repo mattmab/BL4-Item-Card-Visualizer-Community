@@ -1,0 +1,20 @@
+# Reviewing shared pools, alternate modes and class-mod selection
+
+These are opt-in calculation probes for Steam build 26007962. Run `node research/preview/guarded-operands-test.cjs`. The tests use synthetic data. The module takes ordered, resolved operands and has no serial decoder, assets, saved observations or production route. A null result means the shape is unsupported. Avoid applying a correction just because one input has a matching title or value.
+
+## Evidence and limits
+
+The executable SHA256 was `ba75f7c2874b16efb5536a5c0cc28918a03efd3e55d790d2e4db57de0c3a353a`. Hotfix identity is unknown. RVAs are specific to this build.
+
+* The reverse slot searches at 0xdb9379 and 0xdb9432 start from the signed low byte of count minus one. A 128-entry list starts at 127. With 129 entries the search skips. At 257 entries it begins at zero. Preserve duplicates and recompute the inner start after removal. Magnitude selection and effect multiplicity remain separate. Same-owner handling at 0x4911b03 and strict priority comparison at 0x4911b38 still matter.
+* For mixed charge, the behavior walk at 0x48a09a2 is a starting point. Test the first compatible provider with the host profile, preserving the final reload override and its ordered adjustments. The charge probe covers only a resolved, positive, unclamped branch. Independently check the existing reload display and the original headline before comparing proposed estimates.
+* A shared default mask-three pool can receive alternate magazine points. A separate alternate pool changes the problem. Check ownership, resolve the ordered override, verify that the primary-only calculation reproduces the previous value and apply the authored ceiling once. Five independent point-removal variants supported this binding on the investigated profile. Avoid generalizing it to competing pools.
+* Use single precision for the multiply accumulator at 0x20a770. Filter the stack by mode while preserving the original order. Feeding a rounded primary label to the alternate expression loses both precision and alternate-only multipliers. Resolve the mode-two expression separately, including its interval and chance. The placement of the point modifier is provisional. Compare both trials through the actual display formatter and abstain on disagreement. Endpoint agreement alone cannot prove every possible insertion order.
+* The composition check at 0x3daa4f4 and class naming strategy at 0x131e06e motivate testing the leading part. In six class families, moving the composition behind another part changed the title to the localized inventory base. Merely removing header metadata or adding a foreign naming part did not force that result. Examine each inventory's base name before heading into the prefix branch.
+* The small group sort at 0xbb182a swaps the first strict maximum with the tail. Resolve insertion order and visibility before invoking the probe. Do not merge RedText into Text. If the chosen row has resolved cooked text but lacks a display string, keep its text. Preserve other effects separately in the extended view.
+
+## Private replay
+
+The local desktop candidate went from 21 differing compact fields on 16 bank items to six and then zero. Five disputed controls and 540 catalog items also matched the compared fields. The 16 bank items had matching fresh forward and reverse widgets. One control and 14 catalog observations were cache hits. These totals include cases used in development. They do not establish exact parity or measure the public API. The additional checks covered 25 level variants and 15 single-pass controls. Four affected cases at six levels also exercised the public operand probes against private observations, with local resolution and formatting supplied separately.
+
+For independent review, freeze the public evaluator before opening the private expected results. Separate historical, reused and newly constructed widgets. Keep the current behavior when a dependency or visibility decision is unresolved. This reviewer does not change either released evaluator.
