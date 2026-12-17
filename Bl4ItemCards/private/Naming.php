@@ -60,6 +60,45 @@ final class Naming {
   }
   return implode(' ',[...$words,$title]);
  }
+ private function orderedGrenade(array $r):?string{
+ $prior=array_flip(['Default','Low','Medium','High','Ultra','Legendary']);
+ $m=$r['model'];
+ if($m['composition']['unresolved']||count($m['composition']['candidates'])!==1)return null;
+ $leaf=end($r['roots']);
+ if(empty($leaf->itembasename)||empty($leaf->manufacturer))return null;
+ $tags=[];$titles=$pool=[];$disabled=false;
+ foreach($r['parts'] as $p)foreach($p->addtags??[] as $o)foreach($o as $k=>$v)$tags[strtolower($k)]=true;
+ foreach($r['aspects'] as $a){
+  if(!empty($a['unresolved']))return null;
+  $v=$a['value'];if(in_array($v->bdisableprefixes??false,[true,'true'],true))$disabled=true;
+  if(($v->structtype??'')!=="Asset'/Script/GbxGame.InventoryNamingAspect'")continue;
+  foreach(array_merge($v->titlepartlist??[],$v->prefixpartlist??[])as $ref){
+   $def=$this->record($ref);
+   if(!$def)return null;
+   $word=preg_replace('/^[^,]+,\s*[a-f0-9]{32},\s*/i','',$def->partname??'');
+   $priority=$prior[$v->selectionpriority??'Default']??null;
+   if(!$word||preg_match('/[{}]/',$word)||!is_numeric($def->priority??null)||!is_int($priority))return null;
+   if(!empty($def->requiredmanufacturer)&&!in_array(strtolower($def->requiredmanufacturer),["manufacturer'none'",strtolower($leaf->manufacturer)],true))continue;
+   $kind=in_array($ref,$v->titlepartlist??[],true)?'T':'P';
+   $row=compact('word','priority','kind')+['rank'=>(float)$def->priority,'part'=>$a['part'],'ref'=>strtolower(explode("'",$ref)[1])];
+   foreach($def->excludedbasetags??[] as $o)foreach($o as $k=>$x)if(isset($tags[strtolower($k)])){
+    if($kind!=='P'||$row['rank']!==1.0)return null;
+    $row['skip']=true;
+   }
+   if(isset($row['skip']))$row['rank']=0;
+   if($kind==='T')$titles[]=$row;else $pool[]=$row;
+  }
+ }
+ if($disabled||count($titles)!==1||count($pool)<2||count($pool)>5)return null;
+ $out=[];
+ while($pool&&count($out)<3){
+  $j=0;
+  foreach($pool as $k=>$e)if([$e['rank'],$e['priority']]>[$pool[$j]['rank'],$pool[$j]['priority']])$j=$k;
+  if(empty($pool[$j]['skip']))$out[]=$pool[$j]['word'];
+  $pool[$j]=$pool[count($pool)-1];array_pop($pool);
+ }
+ return implode(' ',[...$out,$titles[0]['word']]);
+}
  private function grenade(array $r,string $manufacturer,?string &$estimate):?string{
   $stats=[];
   $tags=$ranked=$selection=$pool=[];
@@ -259,7 +298,7 @@ final class Naming {
   if($project&&$prefix!==null&&$title){$heavyEstimate=trim($prefix.' '.$title);return null;}
   return $validBody&&$prefix!==null&&$title?trim($prefix.' '.$title):null;
  }
- function resolve(array $r):array{
+ function resolve(array $r,bool $standardHeader=false):array{
   $heavyEstimate=$heavyTitle=null;$refs=$titles=[];$disabled=false;$strategy=$manufacturer='';$type='';
   foreach($r['roots'] as $root){
    if(!empty($root->namingstrategydef))$strategy=strtolower($root->namingstrategydef);
@@ -281,7 +320,12 @@ final class Naming {
   $grenadeEstimate=null;
   $name=$disabled?$title:null;
   if((!$disabled||$type==='enhancement')&&$complete){
-   if($type==='grenade_gadget')$name=$this->grenade($r,$manufacturer,$grenadeEstimate);
+   if($type==='grenade_gadget'){
+    $name=$this->grenade($r,$manufacturer,$grenadeEstimate);
+    if($standardHeader&&($new=$this->orderedGrenade($r))!==null){
+     if(!$name&&$grenadeEstimate)$grenadeEstimate=$new;else $name=$new;
+    }
+   }
    elseif($type==='heavy_weapon_gadget'&&!$m['composition']['unresolved']&&!array_filter($r['aspects'],fn($a)=>$a['unresolved']))$name=$this->heavy($r,$strategy,$titles,$heavyTitle,$heavyEstimate);
    elseif($type==='enhancement'&&!$m['composition']['unresolved']&&!array_filter($r['aspects'],fn($a)=>$a['unresolved']))$name=$this->enhancementName($r,$heavyTitle);
    elseif($title&&!$m['composition']['unresolved']&&!array_filter($r['aspects'],fn($a)=>$a['unresolved'])){

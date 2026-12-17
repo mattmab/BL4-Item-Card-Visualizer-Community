@@ -64,7 +64,7 @@ final class Preview {
  private static function evaluateItem(Inventory $i,string $d,?array &$diagnostic=null,bool $projected=false):array {
   $r=$i->modifiers()->resolve($d);
   if(empty($r['model']['inventory']))throw new InvalidArgumentException('inventory');
-  $name=$i->naming()->resolve($r);
+  $name=$i->naming()->resolve($r,trim(explode(',',$d)[2])==='1');
   if($diagnostic!==null){
    $diagnostic=['titles'=>$name['titles'],'strategy'=>$name['strategy'],'composition'=>$r['model']['composition']];
    $diagnostic['behaviors']=[];

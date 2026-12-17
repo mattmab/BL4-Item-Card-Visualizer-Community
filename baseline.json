@@ -1,6 +1,6 @@
 {
   "commit": "a31c43685218ac69e90a5abc375b7b60061f6107",
-  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown",
+  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1",
   "source": {
     "Bl4ItemCards/api.php": "6626e9fe6482a8b46590f95b17f8e45f678922738a32f613daa6344420fa1776",
     "Bl4ItemCards/card-view.js": "fa57d65499c6467dd56fee3108b6f22145b2ffe6827a5507d502d892861c3938",
@@ -37,11 +37,11 @@
     "Bl4ItemCards/private/Magazine.php": "f72d281947402e9ea491388bfa707b62d254f7aa12dbefa7f2833a9828cb6bf8",
     "Bl4ItemCards/private/MagazineTile.php": "c26e524bad4483d91fef7e7a1a3223ee3187cad4c79e8f0d0a68e588c044a916",
     "Bl4ItemCards/private/Modifiers.php": "7abb711a1cdc7cdadb2da3e1dce0205c07aad0e989c444f170ad8cd64e6936a5",
-    "Bl4ItemCards/private/Naming.php": "a50b8094cfc09c7fbac7d1635e3e597f7aa95bdaf8e59e45149bc06396f6262d",
+    "Bl4ItemCards/private/Naming.php": "f95af1793fbe242be2a9871ea0370102779d95fcd282599dd3573e8e93587736",
     "Bl4ItemCards/private/PartInspector.php": "144a81ce56a5a84145c70afe33ade9763ea394516b3cc67adffb87dae83f8995",
     "Bl4ItemCards/private/PassiveIcons.php": "7f37a65f85d031d3117c2c2f41e85dfc86c4f24851d536d66b6bad3a9cd65e31",
     "Bl4ItemCards/private/Presentation.php": "ab6145af98395ecde33571eabda9f9e24a4013ced2cb19e7f3b1a1e41331d51e",
-    "Bl4ItemCards/private/Preview.php": "5429ea867c9f29d072c5cb51283211535042d6a83db610cb548bb2780e3b4504",
+    "Bl4ItemCards/private/Preview.php": "09c8cec5c14718901fc8c34a9feaffbf07888a338adb4e9641a593cf1d813c52",
     "Bl4ItemCards/private/PrimaryDamage.php": "ae813074116a3cc5d1f92a844c5498333468d3d969bc243a0cc14a4dbf3e9a9b",
     "Bl4ItemCards/private/PrimaryMode.php": "194357ed91e81a6aeea34d85f250dd0910ccbbd066ef6e69e690bc7eab5fd7a9",
     "Bl4ItemCards/private/ProbePresentation.php": "0e9814a28ffc5862ae3499ad204b3cb8a58f6cf0cc4a63b2a18bb78de1d46336",
@@ -80,12 +80,14 @@
     "php-poc/formula-index.cjs": "2a3828f2914382763fb45930d9ccbadc72f74972bba557e85b18acd11fd0af3a",
     "php-poc/ui-index.cjs": "0ab6c0dbffb734d55eb6444196d86c92ddfb8a049a898dc7fa78ad390567cc36",
     "repkit-duration.cjs": "a7c355a01daf26f6c64d04699e60beafeaade7f08794678e903522810d327633",
-    "server.cjs": "6e9df30cee898fa18a84604439ee2e65556aa71a539c6bacdca5e93e8972774b",
+    "server.cjs": "515433c0add61a4f4e023463d6a73074b8f246b57f83562c17be999a7551ec84",
     "shield-scaling-candidate.cjs": "97110a82146eece59ede3b5da44928e915b3ef4e7804a3403bf16a4f2afa3d69",
     "text-resolver.cjs": "51e7fd43b01575472bf85b975a68c18fac2baf52aba52f90afb3ece15e897aeb",
     "weapon-mode-trace.cjs": "e1ad5cd7a9000bdad22aae7f4760404c7a2e031dcf68c5a4b6475f8ee1de3361",
     "weapon-naming-candidate.cjs": "0a562ae80421f4b79c2a5ef19f35d84c814a2cc051db8e69ce2d3ebf4ef746a9",
-    "weapon-primary-candidate.cjs": "e79334926049523140a130d1ee2ba1a5383b7000c7e1e09f6826f0b10d2b4ba8"
+    "weapon-primary-candidate.cjs": "e79334926049523140a130d1ee2ba1a5383b7000c7e1e09f6826f0b10d2b4ba8",
+    "grenade-name.cjs": "c80012eb39d6298b34f4a5f405b6a93f19886d72d930141b825b1952f07858ae",
+    "grenade-test.cjs": "2f9019aa9de159f052f0e58fb9c53e8751779a252801ae5d3e7df25c7922dabf"
   },
   "inputs": {
     "Bl4ItemCards/private/font-advances.json": "f21ecac79950bbbff9eadc7e6bb0587f08c7b548fafb307c9853c07bf0ba6f7d",
@@ -251,6 +253,7 @@
     "php-poc/formula-index.cjs",
     "php-poc/ui-index.cjs",
     "repkit-duration.cjs",
+    "grenade-name.cjs",
     "server.cjs",
     "shield-scaling-candidate.cjs",
     "text-resolver.cjs",
@@ -262,5 +265,6 @@
     "grammar/inspect.php",
     "grammar/project.cjs",
     "grammar/project.php"
-  ]
+  ],
+  "gn1Commit": "fa3b850167e2f6ee8f5a757c1bfdfa9e19f012f6"
 }

@@ -1526,6 +1526,20 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
         }) : []),
       ...presentation.properties, ...resolveBalances(parts).filter(field =>
         !weaponPrimaryCandidate || field.label !== 'Projectiles per shot')] };
+  if (model.identity.type==='grenade_gadget' && input.length<=4096) {
+    const title=require('./grenade-name.cjs')(model,groups);
+    if(title){
+      const old=result.properties.find(x=>x.label==='Name');
+      const next={label:'Name',display:title,source:'Ordered grenade naming aspects'};
+      if(old && (old.resolution==='estimated'||old.status==='unresolved') && old.display!=='Unresolved') {
+        next.display='≈'+title;next.estimate=title;next.resolution='estimated';next.status='unresolved';next.assumption=old.assumption;
+      }
+      for(const fields of [result.properties,presentation.properties]){
+        const idx=fields.findIndex(x=>x.label==='Name');
+        if(idx<0)fields.unshift(next);else fields[idx]=next;
+      }
+    }
+  }
   // The mutually exclusive timed-heal widgets test the same pool against zero.
   const timedRows=presentation.stats.filter(s=>/^ui_stat'uistat_repkit_heal_over_time(?:_zero)?'$/i.test(s.ref));
   const timedPool=kitPreview.get('timed'), duration=kitPreview.get('duration');
