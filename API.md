@@ -65,3 +65,7 @@ X-Card-Cache reports HIT or MISS. The private png-cache keys incorporate impleme
 ## GN1 release · Grenade names
 
 The PHP and JavaScript evaluators now rank eligible grenade prefixes in source order and fill a selected slot from the tail before the next selection. Repeated prefixes can appear. This applies only to standard grenade headers with one eligible title and two to five prefix slots. Unsupported cases keep the previous naming path. Existing estimate flags still apply. No request fields, response formats or weapon calculations changed. Research credit goes to FunkYouSHiFT.
+
+## FR1 cyclic fire rate
+
+For a restricted set of mixed magazine pairs on Soul Survivor and Asher's Rise, the resolved Fire rate property reports primary cyclic cadence. The image uses the same value rounded to one decimal place. DPS retains its separate comparison calculation and can disagree with a calculation using the displayed rate. Reload, capacity, projectile count and damage retain their previous rules. Repeated source groups and burst modes use the existing fallback. No request or response schema changes.

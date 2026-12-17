@@ -1492,6 +1492,24 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
     }
   }
 
+  // Independent cyclic operand. Preserve comparison inputs used by DPS and naming.
+  if (borg.size === 2 && parts[0]?.candidates[0]?.key===compositionChoices[0]?.key && selectedEntries.length === parts.length && compositionChoices.length === 1) {
+    const sources = selectedEntries.filter(e => borg.has(e.key.toLowerCase()));
+    const barrels = selectedEntries.filter(e=>/^part_barrel_[0-9]+(?:_[a-z]{2,})?$/i.test(e.key)).map(e=>e.scope+':'+e.key.toLowerCase()).join(',');
+    const pair = sources.map(e => e.scope + ':' + e.key.toLowerCase()).join(',');
+    const field = weaponFields.find(x => x.label === 'Fire rate');
+    if (field?.resolution === 'resolved' && weaponPrimaryCandidate?.inputs?.burstCount === 1 &&
+        ((type === '2' && barrels==='2:part_barrel_02_soulsurvivor' && /^20:part_mag_borg_barrel_01,2:part_mag_05_borg_barrel_0[12]$/.test(pair)) ||
+         (type === '25' && barrels==='25:part_barrel_01_asher' && pair === '25:part_mag_05_borg_clarity,25:part_mag_05_borg_barrel_01'))) {
+      const loser = sources[1].key.toLowerCase();
+      const trial = resolvePrimaryCandidate({...weaponContext,
+        modifierInputs:modifierInputs.filter(e => e.part.toLowerCase() !== loser)}, readBaseFormula, {traceTiming:true});
+      const rate = trial?.inputs?.cyclicRate;
+      const next = trial && weaponProperties(trial,model).find(x => x.label === 'Fire rate');
+      if (next?.resolution === 'resolved' && Number.isFinite(rate) && rate > 0 && Math.abs(next.value-rate)<1e-6)
+        Object.assign(field,{value:next.value,display:next.display});
+    }
+  }
   const result = { ...model, modifierInputs: modifierInputs.map(input => {
     const evidence = operationEvidence.get(input);
     return evidence ? { ...input, operationEvidence: evidence } : input;

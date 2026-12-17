@@ -118,7 +118,30 @@ final class CardTiles {
       $projected>0&&is_finite($projected)&&!$r['model']['inventory']['unresolved']&&!$r['model']['composition']['unresolved']&&
       !array_filter($r['model']['parts'],fn($p)=>count($p['candidates'])!==1)&&!array_filter($r['aspects'],fn($a)=>$a['unresolved']))
     $tiles[array_key_last($tiles)]+=['estimate'=>$projected,'preview'=>'≈'.number_format($projected,1,'.','').'s','assumption'=>'Uses the last primary magazine with mode-specific reload points. Override precedence is uncertain. This estimate does not determine DPS.'];
-   $add('Fire rate',$v['cadence']['text']??null,null,$v['cadence']['rate']??null);
+
+   // Use the detached cyclic operand only for the established primary pairs.
+   if(!$late && count($comps)===1 && ($v['cadence']['rate']??0)>0 && ($v['cadence']['burstCount']??0)==1){
+    $sources=[];$barrels=[];
+    foreach($r['model']['parts'] as $part){
+     if(count($part['candidates'])!==1){$sources=[];break;}
+     $key=strtolower($part['candidates'][0]['key']);
+     if(preg_match('/^part_barrel_[0-9]+(?:_[a-z]{2,})?$/D',$key))$barrels[]=$part['scope'].':'.$key;
+     if(preg_match('/^part_mag_(?:05_)?borg_(?:barrel_0[12]|clarity)$/D',$key))$sources[]=$part['scope'].':'.$key;
+    }
+    $pair=implode(',',$sources);
+    if(((string)$r['type']==='2' && $barrels===['2:part_barrel_02_soulsurvivor'] && preg_match('/^20:part_mag_borg_barrel_01,2:part_mag_05_borg_barrel_0[12]$/D',$pair)) ||
+       ((string)$r['type']==='25' && $barrels===['25:part_barrel_01_asher'] && $pair==='25:part_mag_05_borg_clarity,25:part_mag_05_borg_barrel_01')){
+     $loser=explode(':',$sources[1])[1];
+     $probe=$r;
+     $probe['inputs']=array_filter($r['inputs'],static fn($q)=>strtolower($q['part'])!==$loser);
+     $probe['model']['parts']=array_values(array_filter($r['model']['parts'],static fn($p)=>strtolower($p['candidates'][0]['key'])!==$loser));
+     $alt=$mode->values($probe)['cadence']??[];
+     if(($alt['cyclicRate']??0)>0 && isset($alt['rate'],$alt['text']) && abs($alt['rate']-$alt['cyclicRate'])<1e-6)
+      $cardRate=$alt;
+    }
+   }
+   $cardRate??=$v['cadence']??[];
+   $add('Fire rate',$cardRate['text']??null,null,$cardRate['rate']??null);
    $army=$v['cadence']['armyRate']??$v['trialMode']['cadence']['armyRate']??null;
    $flame=in_array('weapon_ai_custombase',array_map('strtolower',$chain),true)?($v['cadence']['flameRate']??null):null;
    $estimate=$flame??$army??$aiRate??$v['cadence']['turretRate']??$v['trialMode']['cadence']['beamRate']??null;
