@@ -590,6 +590,7 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
   if (burstB || (repeatB && arguments[1]?.repeatTrial)) {
     const winner=borg.keys().next().value;
     weaponContext.splitProbe=repeatB && /^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/.test(bMags);
+    weaponContext.shortProbe=repeatB && !weaponContext.splitProbe;
     weaponContext.modifierInputs=modifierInputs.filter(e=>!borg.has(e.part.toLowerCase())||e.part.toLowerCase()===winner);
   } else if (borg.size === 2 && Math.min(...borg.values()) > 0 &&
       borg.has('part_mag_borg_barrel_01') && borg.has('part_mag_borg_barrel_02')) {
@@ -1627,11 +1628,24 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
           Object.assign(field,next);
       }
     const t=probe.weaponPrimaryCandidate, p=Object.fromEntries(result.properties.map(x=>[x.label,x]));
+    const time=t?.inputs?.orderedReload;
+    if(time>0 && p.Reload?.value===time && t.displayShotCost===1 && t.magazine===50 && t.inputs.chargeOverhead===0 && t.inputs.burstCount===1 &&
+       p.Damage?.estimate>0 && p.Damage.projectiles===5 && p.Damage.estimate===probe.properties.find(x=>x.label==='Damage')?.estimate &&
+       t.fireRatePerSecond>0 && p['Fire rate']?.value===t.fireRatePerSecond && p.DPS?.resolution==='estimated'){
+      const x=p.Damage.estimate*5*t.magazine/(t.magazine/t.fireRatePerSecond+time);
+      if(x>0&&x<99999.5){
+        const display='≈'+Math.round(x).toLocaleString('en-US');
+        Object.assign(p.DPS,{estimate:x,display,preview:display,assumption:'Assumes one displayed round per shot and the final reload override.'});
+      }
+    }
     const r=t?.inputs?.rawSplit, shots=t?.displayShotCost===1?t.magazine:null, rate=p['Fire rate']?.value;
     if(p.Damage?.estimate===probe.properties.find(x=>x.label==="Damage")?.estimate && rate===t.fireRatePerSecond && r>0 && shots>0 && rate>0 && t.inputs.chargeOverhead===0 && t.inputs.burstCount===1 &&
        p.Reload?.value===0 && p.Damage?.projectiles===5 && p.Damage.estimate>0 && p.DPS?.resolution==='estimated'){
       const x=p.Damage.estimate*5*shots/(shots/rate+r);
-      if(x>0 && x<99999.5) Object.assign(p.DPS,{estimate:x,display:'≈'+Math.round(x).toLocaleString('en-US'),assumption:'Assumes the selected firing mode and split reload scaling before rounding.'});
+      if(x>=99999.5 && x<999999.5 && level<=70 && shots>1000){
+        const display='≈'+Math.round(Math.round(x)/1000).toLocaleString('en-US')+'k';
+        Object.assign(p.DPS,{estimate:x,display,preview:display,full:'≈'+Math.round(x).toLocaleString('en-US'),assumption:'Assumes the selected firing mode and split reload scaling before rounding.'});
+      }else if(x>0 && x<99999.5) Object.assign(p.DPS,{estimate:x,display:'≈'+Math.round(x).toLocaleString('en-US'),assumption:'Assumes the selected firing mode and split reload scaling before rounding.'});
     }
   }
   return result;

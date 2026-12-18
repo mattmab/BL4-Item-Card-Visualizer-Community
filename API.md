@@ -98,3 +98,9 @@ a small positive reload duration even when the tile displays 0.0s. The
 estimate marker remains. Shorter combinations and high values can still
 understate DPS. No changes to the API contract, artwork or naming rules.
 Run node b1-test.cjs to check B1 and CC3 in a prepared runtime.
+
+## D1 release notes
+
+D1 retains CC3 and updates estimated DPS for two restricted five-projectile combinations. High-capacity repeats can display an abbreviated estimate through level 70. Read the DPS property's full field for the grouped estimate. Shorter eligible 50-round combinations use the final reload override in the firing cycle. Both paths retain the estimate marker and resolution. Neither confirms gameplay DPS. Other magazine selections and fallback rules are unchanged.
+
+The request parameters, response envelopes and branding options are unchanged. Consumers should keep the confidence state when displaying estimates.

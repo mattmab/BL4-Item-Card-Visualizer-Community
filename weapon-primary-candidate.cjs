@@ -16,7 +16,7 @@ const manufacturerDefaults = new Map(weaponStatsSchema?.fields.map(field => [
 ]));
 
 // Omitted weapon scale cells are treated as identity only on the validated paths.
-function resolvePrimaryCandidate({ splitProbe, inventory, aspects, modifierInputs, statScale, rarity, manufacturer, level, parts, identity, inventoryStats },
+function resolvePrimaryCandidate({ shortProbe, splitProbe, inventory, aspects, modifierInputs, statScale, rarity, manufacturer, level, parts, identity, inventoryStats },
   readFormula, { traceTiming = false, traceDamageVariants = false, selectedMode = null, displayTie = false } = {}) {
   const { tableValue } = readFormula;
   const primary = mask => mask === undefined || (Number(mask) & 1) !== 0;
@@ -1631,7 +1631,7 @@ function resolvePrimaryCandidate({ splitProbe, inventory, aspects, modifierInput
       baseRate, displayBaseRate, rateCandidates, rateEffects, directRate, cyclicRate, burstCount, burstDelay, showsCyclicRate,
       effectiveBurstDelay, rateGap: orderedRate != null ? null : rateGap,
       baseReload, stockReload, reloadRemoved, reloadPoints, displayOverride, reloadDisplays, reloadConsensus, magazineDisplay,
-      cycleReload, selectedReload, compareCharge, ...(splitProbe && rawSplit>0 && rawSplit<0.05 ? {rawSplit}:{}),
+      cycleReload, selectedReload, compareCharge, ...(shortProbe && orderedReload>0 ? {orderedReload}:{}), ...(splitProbe && rawSplit>0 && rawSplit<0.05 ? {rawSplit}:{}),
       // With only overrides, every positive candidate base cancels from
       // effective / baseline. Do not use rounded display seconds for naming.
       invariantReloadRatio: !reloadRemoved && reloadBases.size > 1 &&
