@@ -69,3 +69,19 @@ The PHP and JavaScript evaluators now rank eligible grenade prefixes in source o
 ## FR1 cyclic fire rate
 
 For a restricted set of mixed magazine pairs on Soul Survivor and Asher's Rise, the resolved Fire rate property reports primary cyclic cadence. The image uses the same value rounded to one decimal place. DPS retains its separate comparison calculation and can disagree with a calculation using the displayed rate. Reload, capacity, projectile count and damage retain their previous rules. Repeated source groups and burst modes use the existing fallback. No request or response schema changes.
+
+## B1 release notes
+
+B1 retains GN1 naming and FR1 cyclic fire rate. Two narrowly matched
+compositions use ordered magazine modifiers when part identities are clear.
+
+* The supported Raiden burst combination updates damage, rate, reload
+  and cycle DPS. Charge time enters the cycle once.
+* The supported mixed TK's Wave combination updates five-projectile damage
+  and fire rate only. The damage estimate marker stays visible. DPS keeps
+  its previous estimate and can understate output.
+
+Other magazine orders and counts retain the existing fallback unless they
+match a supported pattern. B1 changes no request parameters or response
+schemas. Refresh cached images when upgrading. Run `node b1-test.cjs`
+in the prepared runtime to check both matches and adjacent exclusions.

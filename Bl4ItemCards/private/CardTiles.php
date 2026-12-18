@@ -21,6 +21,22 @@ final class CardTiles {
    $firstKeys=array_map('strtolower',array_column($r['model']['parts'][0]['candidates']??[],'key'));
    $late=count($comps)===1&&!in_array(strtolower($comps[0]['key']),$firstKeys,true);
    $mode=$i->primaryMode();
+
+   $repeatB=false;
+   if(!$late && count($comps)===1 && in_array((string)$r['type'],['9','20'],true)){
+    $bp=[];
+    foreach($r['model']['parts'] as $part){
+     if(count($part['candidates'])!==1){$bp=[];break;}
+     $bp[]=$part['scope'].':'.strtolower($part['candidates'][0]['key']);
+    }
+    $bm=implode(',',array_filter($bp,static fn($k)=>str_contains($k,':part_mag_')));
+    $burstB=($bp[0]??'')==='20:comp_05_legendary_raiden' && in_array('20:part_barrel_01_raiden',$bp,true) &&
+     preg_match('/^20:part_mag_05_borg,2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0[12]$/D',$bm);
+    $repeatB=($bp[0]??'')==='9:comp_05_legendary_tkswave' && in_array('8:part_barrel_01_bod',$bp,true) &&
+     in_array('14:part_barrel_01_murder',$bp,true) && in_array('289:part_barrel_02_gammavoid',$bp,true) &&
+     preg_match('/^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/D',$bm);
+    if($burstB)$r['firstB']=true;
+   }
    $v=$mode->values($r);
    [$label,$number,$display]=MagazineTile::resolve($r,$mode,$v);
    if(isset($v['displayCycle']))$v['dps']=$v['displayCycle'];
@@ -432,6 +448,16 @@ final class CardTiles {
   if(isset($v['dps'])&&$tiles[0]['label']==='DPS'){
    $shots=$v['trialCycle']['shots']??$v['dps']['shots']??null;
    if($shots>0)$tiles[0]['cycleShots']=$shots;
+  }
+  if(!empty($repeatB)&&empty($r['firstB'])){
+   $r['firstB']=true;
+   $probe=self::build($i,$r,$ui,$rows,$name);
+   foreach($tiles as $idx=>$old){
+    $new=$probe[$idx]??[];
+    if(in_array($old['label'],['Damage','Fire rate'],true)&&($new['label']??null)===$old['label']&&
+       ($new['resolution']??null)===($old['resolution']??null)&&$old['resolved']===$new['resolved']&&
+       ($old['label']!=='Damage'||(str_ends_with($old['full'],'× 5')&&str_ends_with($new['full'],'× 5'))))$tiles[$idx]=$new;
+   }
   }
   return $tiles;
  }

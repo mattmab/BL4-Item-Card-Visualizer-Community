@@ -122,7 +122,10 @@ final class PrimaryMode {
    }
   }
   // The first local ordinary group owns the comparison, even when the other repeats.
-  if(count($borg)===2&&min($borg)>0&&isset($borg['part_mag_borg_barrel_01'],$borg['part_mag_borg_barrel_02'])){
+  if(!empty($r['firstB'])&&count($borg)===2){
+   $winner=array_key_first($borg);
+   $r['inputs']=array_filter($r['inputs'],static fn($q)=>!isset($borg[strtolower($q['part'])])||strtolower($q['part'])===$winner);
+  }elseif(count($borg)===2&&min($borg)>0&&isset($borg['part_mag_borg_barrel_01'],$borg['part_mag_borg_barrel_02'])){
    $r['inputs']=array_filter($r['inputs'],static fn($q)=>!isset($borg[strtolower($q['part'])])||strtolower($q['part'])===$firstLocal);
   }elseif(count($borg)===2&&max($borg)>0&&(min($borg)===0||isset($borg['part_mag_05_borg_clarity']))){
    arsort($borg);$winner=array_key_first($borg);
