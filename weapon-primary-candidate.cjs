@@ -16,7 +16,7 @@ const manufacturerDefaults = new Map(weaponStatsSchema?.fields.map(field => [
 ]));
 
 // Omitted weapon scale cells are treated as identity only on the validated paths.
-function resolvePrimaryCandidate({ inventory, aspects, modifierInputs, statScale, rarity, manufacturer, level, parts, identity, inventoryStats },
+function resolvePrimaryCandidate({ splitProbe, inventory, aspects, modifierInputs, statScale, rarity, manufacturer, level, parts, identity, inventoryStats },
   readFormula, { traceTiming = false, traceDamageVariants = false, selectedMode = null, displayTie = false } = {}) {
   const { tableValue } = readFormula;
   const primary = mask => mask === undefined || (Number(mask) & 1) !== 0;
@@ -368,6 +368,11 @@ function resolvePrimaryCandidate({ inventory, aspects, modifierInputs, statScale
   const displayOverride = !reloadRemoved && !reloadPoints.length && reloadBases.size > 1 &&
     reloadOperands.every(Number.isFinite) ? {...reloadOverrides.at(-1),cookedValue:reloadOperands.at(-1)} : null;
   const reloadStep = step * manufacturerScale * rarityScale;
+  const common = 1-(reloadPoints.reduce((a,b)=>a+b,0)-maskedReloadPoints)*reloadStep;
+  const local = 1-maskedReloadPoints*reloadStep;
+  const rawSplit=common>0 && common<1 && local>0 && !usesScopedReloadPoints &&
+    reloadEffects.length===reloadOverrides.length && reloadBases.size>1 &&
+    /^part_mag_/i.test(reloadOverrides.at(-1)?.part) ? reloadOperands.at(-1)*common*local : null;
   const reload = reloadRemoved ? null : !reloadPoints.length ? baseReload :
     [baseReload, step, manufacturerScale, rarityScale, scopedReloadPoints, ...reloadPoints].every(Number.isFinite) ?
       baseReload * (1 - (reloadPoints.reduce((sum, points) => sum + points, 0) - scopedReloadPoints) * reloadStep) *
@@ -1626,7 +1631,7 @@ function resolvePrimaryCandidate({ inventory, aspects, modifierInputs, statScale
       baseRate, displayBaseRate, rateCandidates, rateEffects, directRate, cyclicRate, burstCount, burstDelay, showsCyclicRate,
       effectiveBurstDelay, rateGap: orderedRate != null ? null : rateGap,
       baseReload, stockReload, reloadRemoved, reloadPoints, displayOverride, reloadDisplays, reloadConsensus, magazineDisplay,
-      cycleReload, selectedReload, compareCharge,
+      cycleReload, selectedReload, compareCharge, ...(splitProbe && rawSplit>0 && rawSplit<0.05 ? {rawSplit}:{}),
       // With only overrides, every positive candidate base cancels from
       // effective / baseline. Do not use rounded display seconds for naming.
       invariantReloadRatio: !reloadRemoved && reloadBases.size > 1 &&

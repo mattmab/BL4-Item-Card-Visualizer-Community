@@ -1,6 +1,6 @@
 {
   "commit": "a31c43685218ac69e90a5abc375b7b60061f6107",
-  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1",
+  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1 + CC3",
   "source": {
     "Bl4ItemCards/api.php": "6626e9fe6482a8b46590f95b17f8e45f678922738a32f613daa6344420fa1776",
     "Bl4ItemCards/card-view.js": "fa57d65499c6467dd56fee3108b6f22145b2ffe6827a5507d502d892861c3938",
@@ -14,7 +14,7 @@
     "Bl4ItemCards/private/BrowserModel.php": "e8ff014e7c6d4891b963ef0c4c2df9feda3ac40c297711fe0f3d0f59590383f5",
     "Bl4ItemCards/private/Cadence.php": "4f424bd5caa86582f3860117a412f0821a8ec0c5a4259605ad0c3777e93a8af0",
     "Bl4ItemCards/private/CardNumbers.php": "2e0bde692804c6143dd36ba7d1201713f26f8b98852cdf856862a0f46b9f3913",
-    "Bl4ItemCards/private/CardTiles.php": "87450917cf378f9897a23fb291574fbd26e7c99399a56d2a9039eaf8b9558f19",
+    "Bl4ItemCards/private/CardTiles.php": "bdf5e26bb8cef805f6b405bfb75d8a980754c132f8058bd8c9b0cdacb1116734",
     "Bl4ItemCards/private/ClassSkills.php": "b4863173caba8e8250874c430b9c790273c62a1cf431309329467d38eaadf3c4",
     "Bl4ItemCards/private/CodesImage.php": "e760fb768a0aa8dfd644faf14dde41f2818fcbe34f6a8f54ca6ee87b1d1ab26d",
     "Bl4ItemCards/private/ContextTrial.php": "83b93107e57fde073da92a699f360fb1f49213f29e69deed30668bf6f85d5b1b",
@@ -80,12 +80,12 @@
     "php-poc/formula-index.cjs": "2a3828f2914382763fb45930d9ccbadc72f74972bba557e85b18acd11fd0af3a",
     "php-poc/ui-index.cjs": "0ab6c0dbffb734d55eb6444196d86c92ddfb8a049a898dc7fa78ad390567cc36",
     "repkit-duration.cjs": "a7c355a01daf26f6c64d04699e60beafeaade7f08794678e903522810d327633",
-    "server.cjs": "6979e3462116b60d13fd568c77b71e4be296549966db9d93d839d898f040efa4",
+    "server.cjs": "021d81ac4028ed03a2e5655fa337b5bec20ad499a3af58f55e5249486ebf96fc",
     "shield-scaling-candidate.cjs": "97110a82146eece59ede3b5da44928e915b3ef4e7804a3403bf16a4f2afa3d69",
     "text-resolver.cjs": "51e7fd43b01575472bf85b975a68c18fac2baf52aba52f90afb3ece15e897aeb",
     "weapon-mode-trace.cjs": "e1ad5cd7a9000bdad22aae7f4760404c7a2e031dcf68c5a4b6475f8ee1de3361",
     "weapon-naming-candidate.cjs": "0a562ae80421f4b79c2a5ef19f35d84c814a2cc051db8e69ce2d3ebf4ef746a9",
-    "weapon-primary-candidate.cjs": "e79334926049523140a130d1ee2ba1a5383b7000c7e1e09f6826f0b10d2b4ba8",
+    "weapon-primary-candidate.cjs": "9c0ced8b0f831871bf1d24958e36f13ec0175a489b240225c66b2ab62264dcb1",
     "grenade-name.cjs": "c80012eb39d6298b34f4a5f405b6a93f19886d72d930141b825b1952f07858ae",
     "grenade-test.cjs": "2f9019aa9de159f052f0e58fb9c53e8751779a252801ae5d3e7df25c7922dabf"
   },
@@ -268,5 +268,6 @@
   ],
   "gn1Commit": "fa3b850167e2f6ee8f5a757c1bfdfa9e19f012f6",
   "fr1Commit": "8ba4d4da011f35a0ae3eace18b047dc3d69e1dd5",
-  "b1Commit": "c10ae33307b2ea3a2fb1194bdbcd40d7bef9ddaa"
+  "b1Commit": "c10ae33307b2ea3a2fb1194bdbcd40d7bef9ddaa",
+  "cc3Commit": "d08d484dd6f63676505ebc6bfc3e5f37dae97f20"
 }

@@ -582,13 +582,14 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
   const clearB = selectedEntries.length===parts.length && compositionChoices.length===1;
   const burstB = clearB && type==='20' && bParts[0]==='20:comp_05_legendary_raiden' &&
     bParts.includes('20:part_barrel_01_raiden') &&
-    /^20:part_mag_05_borg,2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0[12]$/.test(bMags);
+    /^20:part_mag_05_borg,(?:2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0([12])(?:,20:part_mag_borg_barrel_0\1)?|2:part_mag_05_borg_barrel_01,2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0[12])$/.test(bMags);
   const repeatB = clearB && type==='9' && bParts[0]==='9:comp_05_legendary_tkswave' &&
     bParts.includes('8:part_barrel_01_bod') && bParts.includes('14:part_barrel_01_murder') &&
     bParts.includes('289:part_barrel_02_gammavoid') &&
-    /^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/.test(bMags);
+    /^9:part_mag_01_b02,(?:18:part_mag_02,){3}(?:20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2|20:part_mag_borg_barrel_0([12]),(?:20:part_mag_borg_barrel_0\3,)?20:part_mag_borg_barrel_0(?!\3)[12])$/.test(bMags);
   if (burstB || (repeatB && arguments[1]?.repeatTrial)) {
     const winner=borg.keys().next().value;
+    weaponContext.splitProbe=repeatB && /^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/.test(bMags);
     weaponContext.modifierInputs=modifierInputs.filter(e=>!borg.has(e.part.toLowerCase())||e.part.toLowerCase()===winner);
   } else if (borg.size === 2 && Math.min(...borg.values()) > 0 &&
       borg.has('part_mag_borg_barrel_01') && borg.has('part_mag_borg_barrel_02')) {
@@ -1623,7 +1624,14 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
       const next=probe.properties.find(p=>p.label===field.label);
       if(next && next.resolution===field.resolution && next.status===field.status &&
          (field.label!=='Damage' || (field.display.endsWith('× 5') && next.display.endsWith('× 5'))))
-        Object.assign(field,next);
+          Object.assign(field,next);
+      }
+    const t=probe.weaponPrimaryCandidate, p=Object.fromEntries(result.properties.map(x=>[x.label,x]));
+    const r=t?.inputs?.rawSplit, shots=t?.displayShotCost===1?t.magazine:null, rate=p['Fire rate']?.value;
+    if(p.Damage?.estimate===probe.properties.find(x=>x.label==="Damage")?.estimate && rate===t.fireRatePerSecond && r>0 && shots>0 && rate>0 && t.inputs.chargeOverhead===0 && t.inputs.burstCount===1 &&
+       p.Reload?.value===0 && p.Damage?.projectiles===5 && p.Damage.estimate>0 && p.DPS?.resolution==='estimated'){
+      const x=p.Damage.estimate*5*shots/(shots/rate+r);
+      if(x>0 && x<99999.5) Object.assign(p.DPS,{estimate:x,display:'≈'+Math.round(x).toLocaleString('en-US'),assumption:'Assumes the selected firing mode and split reload scaling before rounding.'});
     }
   }
   return result;

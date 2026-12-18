@@ -85,3 +85,16 @@ Other magazine orders and counts retain the existing fallback unless they
 match a supported pattern. B1 changes no request parameters or response
 schemas. Refresh cached images when upgrading. Run `node b1-test.cjs`
 in the prepared runtime to check both matches and adjacent exclusions.
+
+## CC3 release notes
+
+CC3 extends B1 for specific ordered magazine combinations. Raiden burst
+combinations can carry a duplicate of either supported group. The mixed
+five-projectile TK's Wave pattern accepts additional paired and repeated
+orders for damage and cyclic rate. Other orders retain their fallbacks.
+
+For the original eligible repeated pattern, estimated DPS can now include
+a small positive reload duration even when the tile displays 0.0s. The
+estimate marker remains. Shorter combinations and high values can still
+understate DPS. No changes to the API contract, artwork or naming rules.
+Run node b1-test.cjs to check B1 and CC3 in a prepared runtime.

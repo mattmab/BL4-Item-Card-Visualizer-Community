@@ -31,13 +31,16 @@ final class CardTiles {
     }
     $bm=implode(',',array_filter($bp,static fn($k)=>str_contains($k,':part_mag_')));
     $burstB=($bp[0]??'')==='20:comp_05_legendary_raiden' && in_array('20:part_barrel_01_raiden',$bp,true) &&
-     preg_match('/^20:part_mag_05_borg,2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0[12]$/D',$bm);
+     preg_match('/^20:part_mag_05_borg,(?:2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0([12])(?:,20:part_mag_borg_barrel_0\1)?|2:part_mag_05_borg_barrel_01,2:part_mag_05_borg_barrel_01,20:part_mag_borg_barrel_0[12])$/D',$bm);
     $repeatB=($bp[0]??'')==='9:comp_05_legendary_tkswave' && in_array('8:part_barrel_01_bod',$bp,true) &&
      in_array('14:part_barrel_01_murder',$bp,true) && in_array('289:part_barrel_02_gammavoid',$bp,true) &&
-     preg_match('/^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/D',$bm);
+     preg_match('/^9:part_mag_01_b02,(?:18:part_mag_02,){3}(?:20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2|20:part_mag_borg_barrel_0([12]),(?:20:part_mag_borg_barrel_0\3,)?20:part_mag_borg_barrel_0(?!\3)[12])$/D',$bm);
     if($burstB)$r['firstB']=true;
    }
    $v=$mode->values($r);
+   if($repeatB && ($v['displayShotCost']??null)==1 && ($v['cadence']['burstCount']??null)==1 &&
+      preg_match('/^9:part_mag_01_b02,(?:18:part_mag_02,){3}20:part_mag_borg_barrel_0([12]),20:part_mag_borg_barrel_0(?!\1)([12]),20:part_mag_borg_barrel_0\2$/D',$bm))
+    $cycleB=[$v['reloadContext']['mixedLoopBase']??null,$v['dps']['charge']??null];
    [$label,$number,$display]=MagazineTile::resolve($r,$mode,$v);
    if(isset($v['displayCycle']))$v['dps']=$v['displayCycle'];
    $add('DPS',$v['dps']['headline']??null,$v['dps']['text']??null,$v['dps']['value']??null);
@@ -457,6 +460,17 @@ final class CardTiles {
     if(in_array($old['label'],['Damage','Fire rate'],true)&&($new['label']??null)===$old['label']&&
        ($new['resolution']??null)===($old['resolution']??null)&&$old['resolved']===$new['resolved']&&
        ($old['label']!=='Damage'||(str_ends_with($old['full'],'× 5')&&str_ends_with($new['full'],'× 5'))))$tiles[$idx]=$new;
+   }
+   [$time,$charge]=$cycleB??[null,null];
+   $p=array_column($tiles,null,'label');$shots=$p['Magazine']['value']??null;$rate=$p['Fire rate']['value']??null;
+   if($time>0&&$tiles[1]===$probe[1]&&($p['Fire rate']['value']??null)===(array_column($probe,null,'label')['Fire rate']['value']??null)&&$time<0.05&&$shots>0&&$rate>0&&$charge!==null&&$charge==0&&
+      isset($p['Reload']['value'])&&$p['Reload']['value']==0&&($p['Damage']['estimate']??0)>0&&
+      str_ends_with($p['Damage']['full'],'× 5')&&$tiles[0]['label']==='DPS'&&$tiles[0]['resolution']==='estimated'){
+    $x=$p['Damage']['estimate']*5*$shots/($shots/$rate+$time);
+    if($x>0&&$x<99999.5){
+     $tiles[0]['estimate']=$x;$tiles[0]['preview']=$tiles[0]['full']='≈'.number_format(floor($x+.5));
+     $tiles[0]['assumption']='Assumes the selected firing mode and split reload scaling before rounding.';
+    }
    }
   }
   return $tiles;
