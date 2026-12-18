@@ -2,7 +2,28 @@
 const $=s=>document.querySelector(s), field=$('#serial'), statusLine=$('output'), canvas=$('canvas')
 const buttons=document.querySelectorAll('[data-scale],[data-width],#copy')
 let generation=0, current
+
+// Reviewed family counts only. Never infer the legality of the submitted build.
+function showRolls(item){
+ const panel=$('#rolls'), summary=panel.querySelector('summary'), body=panel.querySelector('div')
+ panel.hidden=false
+ summary.textContent='Build combinations · Unverified'
+ body.textContent='No verified structural count for this composition and data version.'
+ const stages=BuildCounts.fromPreview(item)
+ if(!stages)return
+ const fmt=n=>BigInt(n).toLocaleString()
+ summary.textContent='Build combinations · '+fmt(stages.at(-1)[1])+' total'
+ const row=Number.isInteger(item.level)&&stages.findLast(([s])=>s<=item.level)
+ if(row)summary.textContent+=' · '+fmt(row[1])+' at stage '+item.level
+ body.textContent='Structural combinations for this family. Item level is a comparison stage. Source stage, drop eligibility, odds and submitted build legality are unverified. Different rolls can share a card. Seeds and cosmetics are excluded.'
+ for(const [stage,count] of stages){
+  const line=document.createElement('p')
+  line.textContent='From stage '+stage+' · '+fmt(count)
+  body.append(line)
+ }
+}
 function clearCard(){
+ $('#rolls').hidden=true
  document.querySelector('#resolved-json')?.remove()
  generation++;current=null;$('#parts').replaceChildren();canvas.hidden=true;statusLine.textContent=''
  for(const el of document.querySelectorAll('pre'))el.textContent=''
@@ -46,6 +67,7 @@ async function inspect(serial){
   views[1].textContent=item.tiles.filter(t=>!numbers.some(p=>p.label===t.label)).map(t=>t.label+'  '+(t.full??'Unresolved')).concat(raw,banners,estimates).join('\n')
   views[2].textContent=item.stats.map(describeStat).join('\n\n')
   showParts(item,card)
+  showRolls(item)
   statusLine.textContent=[card.title,item.level==null?'Level '+card.level:null,card.nameNote,...card.unresolvedFields.map(f=>f.label+' unresolved')].filter(Boolean).join(' · ')
   current={serial,item,summary:statusLine.textContent}
   await refreshImage()

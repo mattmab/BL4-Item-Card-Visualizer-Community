@@ -13,12 +13,8 @@ const { resolvePrimaryCandidate, weaponProperties } = require('./weapon-primary-
 const { shieldProperties } = require('./shield-scaling-candidate.cjs');
 const { traceAlternateMode } = require('./weapon-mode-trace.cjs');
 const { fingerprintBalance } = require('./balance-fingerprint.cjs');
-const { countPartCombinations } = require('./count-part-combinations.cjs');
-const structuralProfiles=[];
-const structuralProfileKey = (inventory, composition) =>
-  inventory && composition ? JSON.stringify([inventory.toLowerCase(), composition.toLowerCase()]) : null;
-const structuralProfileIndex = new Map(structuralProfiles.map(profile =>
-  [structuralProfileKey(profile.inventory, profile.composition), profile]));
+const buildCounts = require('./Bl4ItemCards/build-counts.js');
+
 const { evaluateInlineCondition } = require('./attribute-condition.cjs');
 const { indexSkillNodes, indexSkillPresentation, resolveClassModPassives } = require('./class-mod-passives.cjs');
 const { indexDropCandidates, traceDropRules } = require('./drop-rule-trace.cjs');
@@ -440,31 +436,13 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
         composition.unresolved ? 'The item composition could not be fully resolved.' :
           'Drop-generation rules have not been verified for this composition.',
   };
-  const structuralProfile = structuralProfileIndex.get(structuralProfileKey(
-    inventory.chain.at(-1)?.definition.inv, selectedComposition?.inv_comp));
-  if (!inventory.unresolved && !composition.unresolved && structuralProfile &&
-      installedBalanceIdentity().cookedFingerprint === structuralProfile.cookedFingerprint) {
-    const { slots, baseTags, requiredTags, tagLimits, conditionalSlotMinimums } = structuralProfile;
-    const options = { ordered: true, baseTags, requiredTags, tagLimits, conditionalSlotMinimums };
-    const thresholds = [...new Set([0, ...slots.flatMap(slot =>
-      slot.parts.map(part => part.minimumGameStage))])].sort((a, b) => a - b);
-    const selectedParts = model.naturalDrop.ruleTrace.selectedParts.flatMap(part =>
-      Array(part.copies).fill(part.key.toLowerCase()));
-    const total = countPartCombinations(slots, { ...options, selectedParts });
-    model.naturalDrop.combinationLegality = total.selectedLegal === true ? 'legal' :
-      total.selectedLegal === false ? 'illegal' : 'unverified';
-    model.naturalDrop.combinationViolations = total.violations;
-    model.naturalDrop.legalCombinationCount = total.count;
-    model.naturalDrop.stageCounts = thresholds.map(minimumGameStage => {
-      const result = countPartCombinations(slots.map(slot => ({
-        ...slot, parts: slot.parts.filter(part => part.minimumGameStage <= minimumGameStage),
-      })), { ...options, selectedParts });
-      return { minimumGameStage, count: result.count,
-        selectedLegal: total.selectedLegal === true ? result.selectedLegal ?? null : total.selectedLegal ?? null };
-    });
-    if (level != null) model.naturalDrop.validAtSerialLevel =
-      model.naturalDrop.stageCounts.findLast(row => row.minimumGameStage <= level)?.selectedLegal ?? null;
-    model.naturalDrop.reason = 'Structural counts use installed candidate data and cross-checked Legit Builder slot rules.';
+  const reviewed = buildCounts.lookup(records[0]?.key,selectedComposition?.inv_comp);
+  if (reviewed && !inventory.unresolved && !composition.unresolved &&
+      compositionChoices.length===1 && compositionChoices[0].local && parts.every(p=>p.candidates.length===1) &&
+      installedBalanceIdentity().cookedFingerprint==='3372c9ca3670ba30018ff30b9f2695f1577709fff83f5b197aa10bb05ce6157f') {
+    model.naturalDrop.legalCombinationCount=reviewed.at(-1)[1];
+    model.naturalDrop.stageCounts=reviewed.map(([minimumGameStage,count])=>({minimumGameStage,count,selectedLegal:null}));
+    model.naturalDrop.reason='Reviewed family counts only. Submitted roll legality and drop odds remain unverified.';
   }
   const economyInputs = [...inventory.chain, ...composition.chain].map(entry => ({
     key: entry.definition.inv || entry.definition.inv_comp, definition: entry.definition,
