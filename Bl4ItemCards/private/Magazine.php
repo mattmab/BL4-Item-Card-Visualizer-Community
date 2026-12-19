@@ -96,7 +96,8 @@ final class Magazine {
      if($projected!==null&&is_finite($projected+$post)&&ceil($projected+$post)>ceil($n+$post))$out['sharedCapacity']=ceil($projected+$post);
     }
    }
-   if($n!==null&&is_finite($n+$post)){$out[$key]=ceil($n+$post);$out["usesHeatMagazine"]=false;return $out;}
+   if($n!==null&&is_finite($n+$post)){if(!empty($r['namingContext']))$out['beforeCeil']=$n+$post;
+    $out[$key]=ceil($n+$post);$out["usesHeatMagazine"]=false;return $out;}
   }
   if(!isset($active['cov_weapon_heat'])&&!(isset($active['weapon_heat'],$active['cov_repair'])&&($selected['tableCell']??null)==='absent'))return $out;
   $bases=$scales=[];$plus=$minus=0.0;

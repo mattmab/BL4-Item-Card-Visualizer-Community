@@ -1613,7 +1613,7 @@ function resolvePrimaryCandidate({ shortProbe, splitProbe, inventory, aspects, m
       Number.isFinite(shotsPerMagazine) && (burstCount === 1 || shotsPerMagazine % burstCount === 0 ||
         (stockCycle && ((shotCost === 1 && Number.isInteger(shotsPerMagazine)) || (shotCost === 2 && magazineBase?.excludeFromNaming))) ||
         (usesHeatMagazine && shotsToOverheat > 0 && shotsPerMagazine === shotsToOverheat && burstCount > 1))),
-    inputs: { scopedMagazineReload: scopedMagazineReload ? matchingReload[0].part : null, reloadScales,
+    inputs: { [rawMagazine]: scaledMagazine, scopedMagazineReload: scopedMagazineReload ? matchingReload[0].part : null, reloadScales,
       heat: usesHeatMagazine ? { heatBase, heatModifiers, heatPointFactor, heatImpulse, heatMagRatio } : null,
       primaryMode: modes.length === 1 ? {
       part: modes[0].part, tag: modes[0].value.usemodetag, behavior: behavior.structtype,
@@ -1910,4 +1910,5 @@ function weaponProperties(candidate, model) {
   });
 }
 
-module.exports = { resolvePrimaryCandidate, weaponProperties };
+const rawMagazine = Symbol('rawMagazine');
+module.exports = { rawMagazine, resolvePrimaryCandidate, weaponProperties };

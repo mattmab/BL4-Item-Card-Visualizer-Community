@@ -8,13 +8,13 @@ for (const group of table.records) {
   }
 }
 
-function resolveStatPrefixCandidate(strategyRef, ratios, trace) {
+function resolveStatPrefixCandidate(strategyRef, ratios, trace, strict=false) {
   const strategy = strategies.get(strategyRef?.match(/^inv_name_strategy'([^']+)'$/i)?.[1].toLowerCase());
   if (!strategy || !ratios) return null;
   const tiers = new Map(strategy.namingattributethresholds.map(row => {
     const input = ratios[row.attributename];
     const tier = ratio => {
-    const passes = threshold => Number(threshold) < 1 ? ratio <= Number(threshold) : ratio >= Number(threshold);
+    const passes = threshold => Number(threshold) < 1 ? ratio <= Number(threshold) : (strict&&((row.attributename==='FireRate'&&Number(threshold)===1.15))?Math.fround(ratio)>=Number(threshold):ratio>=Number(threshold));
     // Native critical bonus controls at exact second-tier equality retain tier one.
     const second = row.attributename === 'CritDamage' && Number(row.secondthreshold) > 1 ?
       ratio > Number(row.secondthreshold) : passes(row.secondthreshold);

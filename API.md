@@ -104,3 +104,9 @@ Run node b1-test.cjs to check B1 and CC3 in a prepared runtime.
 D1 retains CC3 and updates estimated DPS for two restricted five-projectile combinations. High-capacity repeats can display an abbreviated estimate through level 70. Read the DPS property's full field for the grouped estimate. Shorter eligible 50-round combinations use the final reload override in the firing cycle. Both paths retain the estimate marker and resolution. Neither confirms gameplay DPS. Other magazine selections and fallback rules are unchanged.
 
 The request parameters, response envelopes and branding options are unchanged. Consumers should keep the confidence state when displaying estimates.
+
+## S6 weapon naming
+
+For Vladof assault rifles at a displayed magazine ratio of 1.20, naming uses the available capacity before rounding. The displayed round count stays unchanged. For Vladof, Tediore and Torgue assault rifles near the 1.15 fire-rate threshold, the evaluator compares the single-precision ratio with the decimal threshold. When the strategy rules out all stat prefixes, an eligible single title can appear alone. Existing licensing, disabled-prefix and uncertainty checks still apply.
+
+These changes affect names only. Clients can continue using the existing request and response fields. Preserve estimated names and their status. A matching name alone cannot establish the original parts or serial.

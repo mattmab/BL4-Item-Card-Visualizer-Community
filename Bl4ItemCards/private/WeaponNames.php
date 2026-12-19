@@ -137,7 +137,7 @@ final class WeaponNames {
   }
   return count($specific)===1?$specific[0]:null;
  }
- private function stat(string $strategy,array $ratios,?array &$leading=null):?string{
+ private function stat(string $strategy,array $ratios,?array &$leading=null,bool $strict=false):?string{
   if(!preg_match("/^inv_name_strategy'(namestrat_[a-z]+)'$/",$strategy,$m))return null;
   if(!isset($this->strategies[$strategy])){
    $q=$this->db->prepare("SELECT typed FROM definitions WHERE namespace='inv_name_strategy' AND name=? COLLATE NOCASE AND layer=4 LIMIT 2");
@@ -152,7 +152,7 @@ final class WeaponNames {
    $levels=[];
    foreach(is_array($x)?$x:[$x] as $candidate){
     if(!is_finite($candidate))continue 2;
-    $pass=fn($t)=>is_numeric($t)&&($t<1?$candidate<=$t:$candidate>=$t);
+    $pass=fn($t)=>is_numeric($t)&&($t<1?$candidate<=$t:($strict&&(($k==='FireRate'&&$t==1.15))?f32($candidate)>=$t:$candidate>=$t));
    $second=$k==='CritDamage'&&$row->secondthreshold>1?$candidate>$row->secondthreshold:$pass($row->secondthreshold);
    $levels[]=$second?2:($pass($row->firstthreshold)?1:0);
    }
@@ -209,7 +209,7 @@ final class WeaponNames {
   }
   foreach($mods as $mod)if(preg_match('/ads|zoom/i',$mod->stattagname??'')&&strtolower($mod->stattagname)!=='ads_proficiency')$zoom=null;
   $zoom=$this->points->apply($zoom,$r,$mods,'ads_proficiency','Zoom_Speed',-1);
-  return ['heat'=>$v['usesHeatMagazine']?($v['heatRatio']??null):null,'invariant'=>$v['reloadContext']['invariant']??null,'removed'=>$v['reloadContext']['removedBase']??null,'Damage'=>$v["attribute'weapon_damage'"],'FireRate'=>$v['cadence']['rate'],'ReloadSpeed'=>$v['reload'][0],
+  return ['rawMag'=>$v['beforeCeil']??null,'heat'=>$v['usesHeatMagazine']?($v['heatRatio']??null):null,'invariant'=>$v['reloadContext']['invariant']??null,'removed'=>$v['reloadContext']['removedBase']??null,'Damage'=>$v["attribute'weapon_damage'"],'FireRate'=>$v['cadence']['rate'],'ReloadSpeed'=>$v['reload'][0],
    'MagSize'=>$v["attribute'weapon_max_loaded_ammo'"],'ElementalPower'=>$status===null?null:$status*$product,
    'Accuracy'=>$v['accuracy']===null?null:1-$v['accuracy']/100,'CritDamage'=>$crit===null?null:1+$crit,'ADSProficiency'=>$zoom];
  }
@@ -257,7 +257,7 @@ final class WeaponNames {
   foreach($baseline['aspects'] as &$a){$a['value']=clone $a['value'];$a['value']->statmodifiers=[];}unset($a);
   $baseline['inputs']=array_values(array_filter($r['inputs'],fn($e)=>$e['operation']==='OverrideBaseValue'));
   $now=$this->operands($r);$base=$this->operands($baseline);$ratios=[];
-  foreach($now as $k=>$x)if($x!==null&&$base[$k]>0)$ratios[$k]=$x/$base[$k];
+  foreach($now as $k=>$x)if($k!=='rawMag'&&$x!==null&&$base[$k]>0)$ratios[$k]=$x/$base[$k];
   if($now['ADSProficiency']>0)$ratios['ADSProficiency']=$now['ADSProficiency'];
   if($now['removed']>0&&$base['removed']>0)$ratios['ReloadSpeed']=0;
   if($base['invariant']==1&&$now['invariant']!==null&&$now['invariant']>=0)$ratios['ReloadSpeed']??=$now['invariant'];
@@ -281,11 +281,14 @@ final class WeaponNames {
    }
   }
   $leading=[];$damageWord=false;
-  $consensus=$this->stat($strategy,$ratios,$leading);
-  $prefix=$this->stat($strategy,array_filter($ratios,'is_numeric'));
+  $strict=in_array('weapon_ar',array_map('strtolower',array_column($r['model']['inventory']['chain'],'key')),true)&&
+    (($manu==='VLA'&&($ratios['MagSize']??null)===1.2)||(in_array($manu,['VLA','TED','TOR'],true)&&is_numeric($ratios['FireRate']??null)&&f32($ratios['FireRate'])===f32(1.15)));
+  if($strict&&$manu==='VLA'&&($ratios['MagSize']??null)===1.2&&$now['rawMag']>0&&$base['rawMag']>0)$ratios['MagSize']=$now['rawMag']/$base['rawMag'];
+  $consensus=$this->stat($strategy,$ratios,$leading,$strict);
+  $prefix=$this->stat($strategy,array_filter($ratios,'is_numeric'),$unused,$strict);
   // Tier agreement does not settle competing licensed parts or tied titles.
   if($partialTitle&&$license===''&&count($titles)===2&&$manu==='JAK')$prefix??=$consensus;
-  $name=$license!==null&&!str_starts_with($license,'-')&&$prefix!==null&&($prefix!==''||($license&&count($titles)===1))?
+  $name=$license!==null&&!str_starts_with($license,'-')&&$prefix!==null&&($prefix!==''||(($license||($strict&&$consensus===''))&&count($titles)===1))?
    implode(' ',array_filter([$license,$prefix,$title])):null;
   $estimate=null;
   if(!$name&&$title&&!$partialTitle&&!$consensus&&!$license&&count($titles)>1&&count($leading)===1&&

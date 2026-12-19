@@ -20,6 +20,8 @@ const { indexSkillNodes, indexSkillPresentation, resolveClassModPassives } = req
 const { indexDropCandidates, traceDropRules } = require('./drop-rule-trace.cjs');
 const { indexDropPools, traceDropPoolParents, explainPoolMember } = require('./drop-pool-index.cjs');
 const { resolveRepkitFraction, resolveRepkitScaledValue, fixedHealingSuppression } = require('./repkit-duration.cjs');
+const { rawMagazine } = require('./weapon-primary-candidate.cjs');
+const titleFallback = new WeakSet();
 const { resolveStatPrefixCandidate } = require('./weapon-naming-candidate.cjs');
 
 const decoderRoot = path.join(__dirname,'decoder');
@@ -670,11 +672,21 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
       prefixTrace.elementalCandidates = Object.fromEntries(Object.entries(trials).map(([key, ratio]) =>
         [key, resolveStatPrefixCandidate(strategy, { ...overrideRatios, ElementalPower: { ratio } })?.text ?? null]));
     }
-    weaponPrimaryCandidate.tierPrefix = resolveStatPrefixCandidate(strategy, overrideRatios);
+
     const exactRatios = Object.fromEntries(Object.entries(overrideRatios).map(([key, value]) =>
       [key, value?.ratio == null ? {ratio: null} : value]));
-    weaponPrimaryCandidate.statPrefixCandidate =
-      resolveStatPrefixCandidate(strategy, exactRatios, prefixTrace);
+    const atBoundary =
+        model.identity.type==='weapon_ar' &&
+        ((/namestrat_vla'/i.test(strategy)&&exactRatios.MagSize?.ratio===1.2)||
+        (/namestrat_(vla|ted|tor)'/i.test(strategy)&&Math.fround(exactRatios.FireRate?.ratio)===Math.fround(1.15)));
+    const raw=weaponPrimaryCandidate.inputs[rawMagazine], baseRaw=overridesOnly.inputs[rawMagazine];
+    if (atBoundary && /namestrat_vla'/i.test(strategy) && exactRatios.MagSize?.ratio===1.2 && raw>0 && baseRaw>0)
+      exactRatios.MagSize = { ratio: raw / baseRaw };
+    const tiers = exactRatios.MagSize === overrideRatios.MagSize || exactRatios.MagSize.ratio == null
+      ? overrideRatios : { ...overrideRatios, MagSize: exactRatios.MagSize };
+    weaponPrimaryCandidate.tierPrefix = resolveStatPrefixCandidate(strategy, tiers, null, atBoundary);
+    weaponPrimaryCandidate.statPrefixCandidate=resolveStatPrefixCandidate(strategy,exactRatios,prefixTrace,atBoundary);
+    if (atBoundary) titleFallback.add(prefixTrace);
     if (prefixTrace) weaponPrimaryCandidate.statPrefixTrace = prefixTrace;
   }
   const alternateModeTrace = weaponPrimaryCandidate ?
@@ -1307,7 +1319,7 @@ function evaluateItem(input, { traceWeaponNaming = false, projected = false, tra
   const mixedLicense = allowEstimate && licensedPrefix && (statPrefix || weaponPrimaryCandidate.tierPrefix?.text) &&
     (intrinsicShield || (['JAK','TOR'].includes(namingInputs.manufacturer) && (naming.normalSelector || (namingInputs.manufacturer==='JAK' && naming.tags.has('base_mag') && naming.tags.has('borg_mag'))) && naming.tags.has('jak_barrel_acc')));
   const licensedOnly = weaponPrimaryCandidate?.statPrefixTrace?.noEligiblePrefix &&
-    licensedPrefix && presentation.titles.length === 1 &&
+    (licensedPrefix || titleFallback.has(weaponPrimaryCandidate.statPrefixTrace)) && presentation.titles.length === 1 &&
     !aspects.some(({value}) => [true,'true'].includes(value.bdisableprefixes));
   if (!mixedLicense && compositionChoices.length === 1 && (statPrefix || licensedOnly) && title && licensedPrefix != null && !licensedPrefix.startsWith('-')) {
     weaponPrimaryCandidate.namingDependencies = [];

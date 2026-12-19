@@ -1,6 +1,6 @@
 {
   "commit": "a31c43685218ac69e90a5abc375b7b60061f6107",
-  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1 + CC3 + D1",
+  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1 + CC3 + D1 + S6",
   "source": {
     "Bl4ItemCards/api.php": "6626e9fe6482a8b46590f95b17f8e45f678922738a32f613daa6344420fa1776",
     "Bl4ItemCards/build-counts.js": "2a2c6a8687b777774f09e242cca5bb1000ea1caea72b5ed1c76215f819aa6750",
@@ -35,7 +35,7 @@
     "Bl4ItemCards/private/LicenseTrace.php": "f14b1df72ab88af173c1c2c2c683fce1f815d6347c096c638a4bae0aa159e665",
     "Bl4ItemCards/private/LicenseTrial.php": "527328bb5e574b079499fda59133d642d584e93f5ffc7f02153ae23f21717ff9",
     "Bl4ItemCards/private/Limit.php": "bdf6e656196f08587cf70bae01cb1b1fe700f2747cb4a03b881ef9257237630d",
-    "Bl4ItemCards/private/Magazine.php": "f72d281947402e9ea491388bfa707b62d254f7aa12dbefa7f2833a9828cb6bf8",
+    "Bl4ItemCards/private/Magazine.php": "f5d4cc4348638f919c3df956978f77153b209d560f37e3724c93deeee649894a",
     "Bl4ItemCards/private/MagazineTile.php": "c26e524bad4483d91fef7e7a1a3223ee3187cad4c79e8f0d0a68e588c044a916",
     "Bl4ItemCards/private/Modifiers.php": "7abb711a1cdc7cdadb2da3e1dce0205c07aad0e989c444f170ad8cd64e6936a5",
     "Bl4ItemCards/private/Naming.php": "f95af1793fbe242be2a9871ea0370102779d95fcd282599dd3573e8e93587736",
@@ -54,7 +54,7 @@
     "Bl4ItemCards/private/StatPoints.php": "380f52e6df87d462ccf70e9c5cc2f8d9e0518766d9c57b473c9fefaa141545ef",
     "Bl4ItemCards/private/TertiaryStats.php": "1d1cd1c6c93c56701e9088a27c42f8dbb5eb77a218b31fcd6b5d78bb3e6e7b8d",
     "Bl4ItemCards/private/WeaponBanner.php": "7ae771c022e0a4c950971cb47f9d3715bb4e50a55c2fcd384bfe8780bb3fb76c",
-    "Bl4ItemCards/private/WeaponNames.php": "7448fc6698977257a216f268789b69272afacf0188444938b86f22de93ed9fbc",
+    "Bl4ItemCards/private/WeaponNames.php": "441237417fee9191ae09b5537ca730d8eac6d1cff60ec1b1e1eb4e7cd658cbca",
     "Bl4ItemCards/private/layout.json": "b07447887a86715e6e5412f4fd853dea7280b28945ad0e0984a154229ea07e21",
     "Bl4ItemCards/private/lib.php": "e82c1bf551169ea776c35666e092a8eed731c36473b2b6c0ba2e67a795fbe423",
     "aspect-inheritance.cjs": "2189ca42bd94d6946d2ccde6558ac89ce939f60007dfcfb031f75ae6c28d8049",
@@ -83,12 +83,12 @@
     "php-poc/formula-index.cjs": "2a3828f2914382763fb45930d9ccbadc72f74972bba557e85b18acd11fd0af3a",
     "php-poc/ui-index.cjs": "0ab6c0dbffb734d55eb6444196d86c92ddfb8a049a898dc7fa78ad390567cc36",
     "repkit-duration.cjs": "a7c355a01daf26f6c64d04699e60beafeaade7f08794678e903522810d327633",
-    "server.cjs": "11bd78bb3f6fd674b88a7ecae63041d33707b0965c49c54ebb74278fc117e24e",
+    "server.cjs": "8cfba144ebf3a30c115b50ae623521bd0fba4d6c4024bf23ee8fc2821a313e36",
     "shield-scaling-candidate.cjs": "97110a82146eece59ede3b5da44928e915b3ef4e7804a3403bf16a4f2afa3d69",
     "text-resolver.cjs": "51e7fd43b01575472bf85b975a68c18fac2baf52aba52f90afb3ece15e897aeb",
     "weapon-mode-trace.cjs": "e1ad5cd7a9000bdad22aae7f4760404c7a2e031dcf68c5a4b6475f8ee1de3361",
-    "weapon-naming-candidate.cjs": "0a562ae80421f4b79c2a5ef19f35d84c814a2cc051db8e69ce2d3ebf4ef746a9",
-    "weapon-primary-candidate.cjs": "cf61302a255b4bdc530c129c43dab57262162cfb4c981c77925c9242f8611803"
+    "weapon-naming-candidate.cjs": "908c657de2ddff2423cc6e4d8a6afdc9648fa117f45549f619ba25a4160d1aeb",
+    "weapon-primary-candidate.cjs": "9e1fb27e5b8fff8ca651e0e083e193cee43d72198e62c494c16ea19b8eda28a4"
   },
   "inputs": {
     "Bl4ItemCards/private/font-advances.json": "f21ecac79950bbbff9eadc7e6bb0587f08c7b548fafb307c9853c07bf0ba6f7d",
@@ -272,5 +272,6 @@
   "fr1Commit": "8ba4d4da011f35a0ae3eace18b047dc3d69e1dd5",
   "b1Commit": "c10ae33307b2ea3a2fb1194bdbcd40d7bef9ddaa",
   "cc3Commit": "d08d484dd6f63676505ebc6bfc3e5f37dae97f20",
-  "d1Commit": "bb9dab98845204a979e757afe746850af824a4e9"
+  "d1Commit": "bb9dab98845204a979e757afe746850af824a4e9",
+  "s6Commit": "b0dd8e55c8f76885b99e662ea7fb667ee5f4ba23"
 }
