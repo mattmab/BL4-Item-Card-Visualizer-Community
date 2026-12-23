@@ -1,12 +1,12 @@
 {
   "commit": "a31c43685218ac69e90a5abc375b7b60061f6107",
-  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1 + CC3 + D1 + S6",
+  "version": "R230 + ranks + Ruby + Funk pass 5 + PR 1 + guarded projections + PR 2 cooldown + GN1 + FR1 + B1 + CC3 + D1 + S6 + HYP70",
   "source": {
     "Bl4ItemCards/api.php": "6626e9fe6482a8b46590f95b17f8e45f678922738a32f613daa6344420fa1776",
-    "Bl4ItemCards/build-counts.js": "2a2c6a8687b777774f09e242cca5bb1000ea1caea72b5ed1c76215f819aa6750",
+    "Bl4ItemCards/build-counts.js": "53f6faaac4a58b79b4ab7253f9d83b2ef24ad2f68d3b4fe551f9f8d70d636614",
     "Bl4ItemCards/card-view.js": "fa57d65499c6467dd56fee3108b6f22145b2ffe6827a5507d502d892861c3938",
-    "Bl4ItemCards/index.html": "139349cb2a40f301d2b6b858ab2a603012eacdf24bf71040fdab65fdb2c2ad7a",
-    "Bl4ItemCards/inspect.js": "08166c75c4995fc4248d89578b4fa539551f8abe1a575eb83be3b59fbd59312a",
+    "Bl4ItemCards/index.html": "7a87fa631b1719f508526243ae484109cb82e155901e09d0e46f1d1265979804",
+    "Bl4ItemCards/inspect.js": "8f82ed28d98715bdc9414b4772aaf3e587d8ac8c0692b855a8294f53379322c9",
     "Bl4ItemCards/parts.js": "fa2daab2d5eafc0d4261dcb01923974820e58aa4535e7f88c0a96f3e94b552fd",
     "Bl4ItemCards/preview.php": "78ffef4ce6c8e689d28148fd0ea8ac63f60c18b22b394dd6e0d3d990fbe2c6ea",
     "Bl4ItemCards/private/.htaccess": "feee35c918f64764d1879889df1b6f30de0fb58735bb3d9dd0d94d13f88ac675",
@@ -273,5 +273,6 @@
   "b1Commit": "c10ae33307b2ea3a2fb1194bdbcd40d7bef9ddaa",
   "cc3Commit": "d08d484dd6f63676505ebc6bfc3e5f37dae97f20",
   "d1Commit": "bb9dab98845204a979e757afe746850af824a4e9",
-  "s6Commit": "b0dd8e55c8f76885b99e662ea7fb667ee5f4ba23"
+  "s6Commit": "b0dd8e55c8f76885b99e662ea7fb667ee5f4ba23",
+  "hyp70Commit": "5a129a93672bfd6019633d60d42d03d3adcac08f"
 }

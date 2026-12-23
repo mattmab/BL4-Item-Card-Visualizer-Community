@@ -13,6 +13,11 @@ function showRolls(item){
  if(!stages)return
  const fmt=n=>BigInt(n).toLocaleString()
  summary.textContent='Build combinations · '+fmt(stages.at(-1)[1])+' total'
+ if(stages.length===1 && stages[0][0]===70){
+  summary.textContent='Build combinations · '+fmt(stages[0][1])+' at stage 70'
+  body.textContent='Stage 70 comparison only. Eligible Hyperion gun shields are required. This family count does not certify the submitted roll or its drop odds.'
+  return
+ }
  const row=Number.isInteger(item.level)&&stages.findLast(([s])=>s<=item.level)
  if(row)summary.textContent+=' · '+fmt(row[1])+' at stage '+item.level
  body.textContent='Structural combinations for this family. Item level is a comparison stage. Source stage, drop eligibility, odds and submitted build legality are unverified. Different rolls can share a card. Seeds and cosmetics are excluded.'

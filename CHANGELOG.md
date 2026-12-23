@@ -21,3 +21,7 @@ Based on Funk (funkyoushift) research. Correct tied ammo counters independently 
 ## PR #2 follow-up, 2026-12-14
 
 [Independent qualification and evidence boundaries](research/preview/README.md). Credit to FunkYouSHiFT for the preview and calculation research. The standard evaluator gains guarded cooldown estimates. The tied-primary reviewer remains separate. The 7,999-row comparison covers 6,794 historical, 149 investigation, 250 GZO and 806 additional controls including repeats. No decoder changes.
+
+# HYP70 | Conditional gun shields
+
+Eigenburst requires one shield when eligible. The inspector adds 159 stage-70 comparisons and preserves local routing. Only aggregate counts ship here. The separate root landing page remains unchanged.
